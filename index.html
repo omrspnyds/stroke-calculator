@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stroke Calculator · Type Design Cheat Sheet</title>
+<meta name="description" content="Work out horizontal, round, diagonal and lowercase stroke weights from one stem value. A type design cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #efece5;
+    --panel: #f8f6f1;
+    --field: #e9e5dc;
+    --ink: #161513;
+    --muted: #6f6a61;
+    --rule: rgba(22, 21, 19, .09);
+    --accent: #d2411e;
+    --accent-soft: #f6ddd3;
+    --glyph: #161513;
+    --guide: #c9c2b4;
+    --card: #efebe3;
+    --sans: "Inter Tight", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    /* type scale: 12 / 14 / 16 / 22 / 48 */
+    --fs-xs: 12px; --fs-s: 14px; --fs-m: 16px; --fs-l: 22px; --fs-xl: clamp(34px, 4.6vw, 52px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121210; --panel: #1b1a18; --field: #262420; --ink: #ece8df; --muted: #9b968c;
+      --rule: rgba(236, 232, 223, .08); --accent: #ff6a43; --accent-soft: #3a2219;
+      --glyph: #ece8df; --guide: #45423c; --card: #22211e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 var(--fs-m)/1.5 var(--sans);
+    font-feature-settings: "tnum" 1, "ss01" 1, "cv11" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+  p, li, small, td { text-wrap: pretty; }
+  h1, h2, h3, b { text-wrap: balance; }
+  a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+
+  header {
+    padding: 48px clamp(16px, 4vw, 48px) 28px;
+    display: grid; grid-template-columns: minmax(280px, 340px) 1fr; gap: 16px; align-items: end;
+  }
+  @media (max-width: 900px) { header { grid-template-columns: 1fr; } }
+  header h1 { margin: 0; font-size: var(--fs-xl); letter-spacing: -0.035em; line-height: 0.95; font-weight: 700; }
+  header h1 span { color: var(--accent); }
+  header p { margin: 0; color: var(--muted); max-width: 52ch; font-size: var(--fs-m); line-height: 1.45; }
+
+  main {
+    padding: 0 clamp(16px, 4vw, 48px) 48px;
+    display: grid; gap: 16px;
+    grid-template-columns: minmax(280px, 340px) 1fr;
+    grid-template-areas: "inputs preview" "inputs results" "steps results" "why why" "res res";
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; grid-template-areas: "inputs" "preview" "results" "steps" "why" "res"; }
+  }
+  .panel { background: var(--panel); border-radius: 14px; padding: 22px 24px; min-width: 0; }
+  .panel h2 {
+    font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--muted); margin: 0 0 18px;
+  }
+  #inputs { grid-area: inputs; }
+  #preview { grid-area: preview; }
+  #results { grid-area: results; }
+  #steps { grid-area: steps; }
+  #why { grid-area: why; }
+  #resources { grid-area: res; }
+
+  label { display: block; font-size: var(--fs-s); font-weight: 500; color: var(--muted); margin: 16px 0 6px; }
+  input[type=number], select {
+    width: 100%; font: 500 var(--fs-m) var(--sans); color: var(--ink); background: var(--field);
+    border: 0; border-radius: 8px; padding: 9px 11px; appearance: none; -webkit-appearance: none;
+  }
+  select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 30px;
+  }
+  input[type=number] { font-family: var(--mono); font-weight: 400; font-size: var(--fs-s); -moz-appearance: textfield; }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input::placeholder { color: var(--muted); opacity: .7; }
+  input:focus, select:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+  button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent); }
+  .big input { font-size: var(--fs-l); font-weight: 600; padding: 10px 12px; letter-spacing: -0.01em; }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .row2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; background: var(--field); border-radius: 10px; padding: 3px; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { margin: 0; padding: 8px 4px; text-align: center; cursor: pointer; font-size: var(--fs-xs); font-weight: 500; color: var(--muted); border-radius: 7px; line-height: 1.3; }
+  .seg label b { font-weight: 700; color: var(--ink); }
+  .seg input:checked + label { background: var(--ink); color: var(--panel); }
+  .seg input:checked + label b { color: var(--panel); }
+  .seg input:focus-visible + label { box-shadow: 0 0 0 2px var(--accent); }
+
+  details { margin-top: 22px; padding-top: 4px; }
+  summary { cursor: pointer; font-size: var(--fs-s); font-weight: 600; list-style: none; display: flex; align-items: center; gap: 8px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+"; font-family: var(--mono); color: var(--accent); width: 1ch; }
+  details[open] summary::before { content: "−"; }
+  .hint { font-size: var(--fs-xs); line-height: 1.45; color: var(--muted); margin: 8px 0 0; max-width: 40ch; }
+  button {
+    font: 500 var(--fs-xs) var(--sans); color: var(--ink); background: var(--field); border: 0;
+    border-radius: 999px; padding: 7px 13px; cursor: pointer; letter-spacing: .01em;
+  }
+  button:hover { background: var(--accent-soft); }
+  button.on { background: var(--ink); color: var(--panel); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .chip { background: var(--field); border-radius: 999px; padding: 5px 12px; font-size: var(--fs-xs); color: var(--muted); }
+  .chip b { font-family: var(--mono); font-weight: 600; color: var(--ink); margin-left: 4px; }
+  .warn { color: var(--accent); font-size: var(--fs-s); margin: 0 0 12px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; padding: 0 8px 10px; }
+  td { padding: 12px 8px; border-top: 1px solid var(--rule); vertical-align: baseline; }
+  tr.group td { padding: 26px 8px 4px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); border-top: 0; }
+  td.name { font-weight: 600; font-size: var(--fs-m); line-height: 1.3; }
+  td.name small { display: block; font-weight: 400; color: var(--muted); font-size: var(--fs-s); line-height: 1.45; margin-top: 3px; max-width: 54ch; }
+  td.glyphs { font-size: var(--fs-m); font-weight: 500; letter-spacing: .12em; white-space: nowrap; color: var(--muted); }
+  td.val { font-family: var(--mono); font-size: var(--fs-l); font-weight: 600; white-space: nowrap; text-align: right; letter-spacing: -0.02em; }
+  td.val button { font: inherit; letter-spacing: inherit; background: transparent; border-radius: 6px; padding: 0 6px; color: inherit; }
+  td.val button:hover { background: var(--accent-soft); }
+  td.range, td.pct { font-family: var(--mono); font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; text-align: right; }
+  tr.anchor td.val { color: var(--accent); }
+  @media (max-width: 640px) { td.glyphs, th.glyphs, td.pct, th.pct { display: none; } }
+
+  .pv-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  #glyphs { width: 100%; }
+  .grow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 4px; }
+  .rowlabel { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 18px 0 8px; font-weight: 600; }
+  .gcard { margin: 0; background: var(--card); border-radius: 10px; padding: 7px 7px 10px; }
+  .gcard svg { display: block; color: var(--glyph); overflow: visible; }
+  .gcard figcaption { width: 0; min-width: 100%; font-size: var(--fs-xs); line-height: 1.35; color: var(--muted); text-align: center; margin-top: 6px; }
+  .gcard figcaption b { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+  .gcard figcaption .ch { font-weight: 700; color: var(--ink); margin-right: 2px; }
+  .legend { font-size: var(--fs-s); line-height: 1.5; color: var(--muted); margin: 14px 0 0; max-width: 78ch; }
+  .legend b { color: var(--ink); font-weight: 600; }
+
+  .stepsout { margin-top: 16px; }
+  .stepsout td { padding: 8px 6px; font-family: var(--mono); font-size: var(--fs-xs); }
+  .stepsout td:first-child { font-family: var(--sans); font-size: var(--fs-s); font-weight: 500; }
+  .stepsout tr:first-child td { border-top: 0; font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+  .bar { height: 6px; background: var(--ink); border-radius: 3px; }
+
+  #why ol { margin: 0; padding: 0; list-style: none; counter-reset: rule; columns: 2 380px; column-gap: 48px; }
+  #why li { margin: 0 0 20px; break-inside: avoid; counter-increment: rule; position: relative; padding-left: 36px; }
+  #why li::before { content: counter(rule, decimal-leading-zero); position: absolute; left: 0; top: 2px; font: 600 var(--fs-xs) var(--mono); color: var(--accent); }
+  #why li b { display: block; font-size: var(--fs-m); font-weight: 600; margin-bottom: 3px; }
+  #why li span { color: var(--muted); font-size: var(--fs-s); line-height: 1.5; display: block; max-width: 62ch; }
+  #resources ul { margin: 0; padding: 0; list-style: none; columns: 3 260px; column-gap: 40px; }
+  #resources li { margin: 0 0 14px; break-inside: avoid; font-size: var(--fs-s); font-weight: 500; }
+  #resources li small { display: block; color: var(--muted); font-size: var(--fs-xs); font-weight: 400; margin-top: 2px; }
+  #resources h3 { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--ink); margin: 28px 0 12px; font-weight: 600; }
+  #resources h3:first-of-type { margin-top: 0; }
+
+  .export { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--panel); padding: 9px 16px; border-radius: 999px; font-size: var(--fs-s); font-weight: 500;
+    opacity: 0; transition: .2s; pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  footer { padding: 0 clamp(16px, 4vw, 48px) 48px; color: var(--muted); font-size: var(--fs-xs); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Stroke Calculator<span>.</span></h1>
+  <p>Enter one stroke and get the rest: horizontals,<br>rounds, diagonals, lowercase and overshoot.<br>These are starting values. Your eye decides.</p>
+</header>
+
+<main>
+  <!-- INPUTS -->
+  <section class="panel" id="inputs" aria-labelledby="in-h">
+    <h2 id="in-h">Input</h2>
+
+    <label>I know the…</label>
+    <div class="seg" role="radiogroup" aria-label="Known stroke">
+      <input type="radio" name="anchor" id="a-v" value="ucV" checked><label for="a-v">Cap vertical<br><b>H</b> stem</label>
+      <input type="radio" name="anchor" id="a-h" value="ucH"><label for="a-h">Cap horizontal<br><b>H</b> bar</label>
+      <input type="radio" name="anchor" id="a-n" value="lcV"><label for="a-n">Lowercase<br><b>n</b> stem</label>
+    </div>
+
+    <div class="big">
+      <label for="value">Value (units)</label>
+      <input type="number" id="value" value="88" min="1" step="1">
+    </div>
+
+    <label for="style">Style</label>
+    <select id="style"></select>
+
+    <label for="weight">Weight</label>
+    <select id="weight"></select>
+    <p class="hint" id="weighthint"></p>
+
+    <div class="row3">
+      <div><label for="upm">UPM</label><input type="number" id="upm" value="1000" min="16" step="1"></div>
+      <div><label for="cap">Cap height</label><input type="number" id="cap" value="700" min="1" step="1"></div>
+      <div><label for="xh">x-height</label><input type="number" id="xh" value="520" min="1" step="1"></div>
+    </div>
+
+    <label for="hcounter">H counter width <span style="opacity:.7">(optional, for sidebearings)</span></label>
+    <input type="number" id="hcounter" placeholder="e.g. 420" min="1" step="1">
+
+    <details id="adv">
+      <summary>Advanced factors</summary>
+      <p class="hint">These come from the style and weight. Type a number to override one, or clear it to go back to auto.</p>
+      <div class="row2">
+        <div><label for="f-k">Horizontal ÷ vertical</label><input type="number" id="f-k" step="0.01"></div>
+        <div><label for="f-r">Round ÷ straight</label><input type="number" id="f-r" step="0.01"></div>
+        <div><label for="f-rh">Round top ÷ bar</label><input type="number" id="f-rh" step="0.01"></div>
+        <div><label for="f-lc">Lowercase ÷ caps</label><input type="number" id="f-lc" step="0.01"></div>
+        <div><label for="f-d">Diagonal ÷ stem</label><input type="number" id="f-d" step="0.01"></div>
+        <div><label for="f-os">Overshoot % of height</label><input type="number" id="f-os" step="0.1"></div>
+      </div>
+      <div class="export"><button id="resetf" type="button">Reset to auto</button></div>
+    </details>
+  </section>
+
+  <!-- PREVIEW -->
+  <section class="panel" id="preview" aria-labelledby="pv-h">
+    <h2 id="pv-h">Preview</h2>
+    <div class="pv-tools">
+      <button type="button" id="t-rotate" aria-pressed="false">Rotate 90°</button>
+      <button type="button" id="t-guides" class="on" aria-pressed="true">Guides</button>
+      <button type="button" id="t-equal" aria-pressed="false">Compare: all strokes equal</button>
+      <button type="button" id="t-dims" class="on" aria-pressed="true">Dimensions</button>
+    </div>
+    <div id="glyphs" role="img" aria-label="Capitals H O V and lowercase n o v t drawn live with the calculated strokes, with their dimensions marked"></div>
+    <p class="legend">Laid out like the Glyphs <b>Dimensions</b> palette: <span style="color:var(--accent)">red</span> marks show each stem and bar value, and everything redraws as you type. Capitals and lowercase share one scale. The shapes are rough on purpose: only the stroke thicknesses matter. Use <b>Rotate 90°</b> to check the contrast, and <b>Compare</b> to draw every stroke at the stem width.</p>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="panel" id="results" aria-labelledby="rs-h">
+    <h2 id="rs-h">Strokes</h2>
+    <div class="chips" id="chips"></div>
+    <p class="warn" id="warn" hidden></p>
+    <table>
+      <thead><tr><th>Stroke</th><th class="glyphs">Where</th><th style="text-align:right">Units</th><th style="text-align:right">Typical</th><th class="pct" style="text-align:right">% of H stem</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="export">
+      <button type="button" id="copy-glyphs">Copy as Glyphs stems</button>
+      <button type="button" id="copy-json">Copy JSON</button>
+      <button type="button" id="copy-link">Copy link to these settings</button>
+    </div>
+  </section>
+
+  <!-- WEIGHT STEPS -->
+  <section class="panel" id="steps" aria-labelledby="st-h">
+    <h2 id="st-h">Weight steps</h2>
+    <p class="hint" style="margin-top:0">Stems for a family between your lightest and boldest master. Bars use the current style’s contrast at each weight.</p>
+    <div class="row3">
+      <div><label for="s-a">Lightest</label><input type="number" id="s-a" value="30" min="1"></div>
+      <div><label for="s-b">Boldest</label><input type="number" id="s-b" value="220" min="1"></div>
+      <div><label for="s-n">Steps</label><input type="number" id="s-n" value="6" min="2" max="12"></div>
+    </div>
+    <label for="s-m">Progression</label>
+    <select id="s-m">
+      <option value="geo" selected>Geometric (Lucas de Groot style)</option>
+      <option value="blend">Blend (average of linear and geometric)</option>
+      <option value="lin">Linear</option>
+    </select>
+    <table class="stepsout"><tbody id="stepsbody"></tbody></table>
+  </section>
+
+  <!-- WHY -->
+  <section class="panel" id="why" aria-labelledby="why-h">
+    <h2 id="why-h">The rules, and why</h2>
+    <ol>
+      <li><b>Horizontals look heavier than verticals.</b><span>Draw a bar and a stem at the same width and the bar looks thicker. So horizontals are drawn thinner, even in a “no-contrast” sans. A 2019 perception study found a square looks evenly weighted when its verticals are about 7% thicker than its horizontals.</span></li>
+      <li><b>Contrast grows with weight.</b><span>In hairline weights, horizontals and verticals can be almost equal. Going bolder, the stems can keep widening but the bars can’t, or E,&nbsp;e and&nbsp;s fill&nbsp;in. So the horizontal ÷ vertical ratio drops in bold weights.</span></li>
+      <li><b>Curves look thinner than straight stems.</b><span>A curve is at full thickness for only an instant at its widest point. A straight stem is full thickness all the way up. So the sides of O are drawn a little thicker than the H stem, and the top and bottom of O a little thinner than the H bar.</span></li>
+      <li><b>Lowercase is lighter than caps.</b><span>The n stem is a few percent thinner than the H stem. Smaller shapes with tighter counters look darker, and text set mostly in lowercase looks smoother this way.</span></li>
+      <li><b>Diagonals are a bit thinner than the stem.</b><span>Make the thick strokes of V, A, W a little lighter than the H stem. Where strokes meet (the vertex of V and M, the arch of n, the bowls of B and R), dark spots form, so thin the strokes at those joins.</span></li>
+      <li><b>Overshoot.</b><span>Round and pointed letters look shorter than flat ones, so they go past the baseline and the cap height or x-height. Typical is 1–3% of the height (often 10–15 units at 1000 UPM), more for bolder weights and for rounder shapes.</span></li>
+      <li><b>Equal on screen ≠ equal to the eye.</b><span>Every number here is a starting point. Print it, look at it small and large, flip it, rotate it, and trust what you see over the&nbsp;measurement.</span></li>
+      <li><b>Middle weights sit below the straight line.</b><span>For a family, the stems should grow geometrically, not linearly. Otherwise the jumps between the light weights look too big and the jumps between the bold weights too small.</span></li>
+      <li><b>Write your stems down.</b><span>In Glyphs, enter one typical vertical and one typical horizontal stem per master (Font Info → Masters → Stems). Hinting uses them, and with named stems interpolation does too. Pick a median value, not the smallest or largest.</span></li>
+      <li><b>Spacing starts from H and O.</b><span>Space the H first. A starting sidebearing is about ⅓–⅕ of the H counter. Give the O less space, because its rounds leave more white beside them. Then space the other letters against HH?HH and OO?OO, and only kern once the spacing&nbsp;works.</span></li>
+    </ol>
+  </section>
+
+  <!-- RESOURCES -->
+  <section class="panel" id="resources" aria-labelledby="res-h">
+    <h2 id="res-h">Resources</h2>
+    <h3>Stroke weight &amp; optical compensation</h3>
+    <ul>
+      <li><a href="https://emails.typography.com/2019_01/index.html">Horizontal lines appear thicker</a><small>Jonathan Hoefler on the 2019 Vision study (the ~7% square)</small></li>
+      <li><a href="https://stockholmstypografiskagille.se/typonyheter/typeface-mechanics-002/">Typeface Mechanics: 002</a><small>Tobias Frere-Jones: contrast never goes away</small></li>
+      <li><a href="https://typetype.org/blog/universitty-lesson-6-designing-basic-latin-characters-introduction/">UniversiTTy Lesson 6: Basic Latin, intro</a><small>TypeType: stems, rounds, diagonals, overshoot</small></li>
+      <li><a href="https://typetype.org/blog/universitty-lesson-7-designing-basic-latin-characters-glyph-height-contrast-optical-sizes/">UniversiTTy Lesson 7: height, contrast, optical sizes</a><small>TypeType: lowercase lighter than caps, contrast&nbsp;types</small></li>
+      <li><a href="https://learn.microsoft.com/en-us/typography/develop/character-design-standards/lowercase">Character Design Standards</a><small>Microsoft: alignment and overshoot rules per glyph</small></li>
+      <li><a href="https://en.wikipedia.org/wiki/Overshoot_(typography)">Overshoot (typography)</a><small>Wikipedia</small></li>
+    </ul>
+    <h3>Weights &amp; interpolation</h3>
+    <ul>
+      <li><a href="https://lucasfonts.com/learn/interpolation-theory">Interpolation Theory</a><small>Lucas de Groot, including the anisotropic (x&nbsp;≠&nbsp;y) version</small></li>
+      <li><a href="https://typedrawers.com/discussion/comment/34844">A generalization of de Groot’s theory</a><small>TypeDrawers discussion</small></li>
+      <li><a href="https://handbook.glyphsapp.com/interpolation/masters/">Setting up masters</a><small>Glyphs Handbook: using stem width as the weight axis value</small></li>
+      <li><a href="https://handbook.glyphsapp.com/postscript-hinting/font-wide-hints/">Font-wide hints (stems)</a><small>Glyphs Handbook: picking median stem values</small></li>
+    </ul>
+    <h3>Spacing, letters, scripts</h3>
+    <ul>
+      <li><a href="https://typedesignclass.com">Type Design Class</a><small>Type Design Tips A–Z; Spacing &amp; Kerning guide</small></li>
+      <li><a href="https://www.type-together.com/greek-type-anatomy">Greek type anatomy</a><small>TypeTogether</small></li>
+      <li><a href="https://leonidas.net/greek-type-design/case-conversion-for-monotonic-greek/">Case conversion for monotonic Greek</a><small>Leonidas</small></li>
+      <li><a href="http://www.urtd.net/x/cod/">Context of Diacritics</a><small>Which accented pairs actually occur</small></li>
+      <li><a href="https://github.com/googlefonts/glyphsets/tree/main/GF_glyphsets/Greek">Google Fonts glyph sets: Greek</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  Rules of thumb gathered from the sources above. No guarantees: if it looks wrong, it is&nbsp;wrong. · <a href="#" id="resetall">Reset everything</a>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  // ---------- Data ----------
+  // Ratios are given at three weights, measured as stem ÷ cap height:
+  //   r = 0.04 (hairline), 0.12 (regular), 0.25 (black). Values in between are interpolated.
+  const R_ANCHORS = [0.04, 0.12, 0.25];
+
+  const STYLES = {
+    geometric:    { name: "Geometric / monoline sans", k: [0.97, 0.92, 0.80], round: [1.03, 1.05, 1.08], roundH: 0.98, kSpread: 0.03, sq: 2.0 },
+    grotesque:    { name: "Grotesque / neo-grotesque", k: [0.95, 0.88, 0.74], round: [1.04, 1.07, 1.10], roundH: 0.97, kSpread: 0.03, sq: 2.35 },
+    humanist:     { name: "Humanist sans",             k: [0.93, 0.85, 0.70], round: [1.04, 1.08, 1.11], roundH: 0.96, kSpread: 0.04, sq: 2.2 },
+    slab:         { name: "Slab serif (low contrast)", k: [0.95, 0.87, 0.75], round: [1.04, 1.07, 1.10], roundH: 0.97, kSpread: 0.04, sq: 2.3 },
+    oldstyle:     { name: "Old-style serif",           k: [0.50, 0.42, 0.33], round: [1.08, 1.12, 1.15], roundH: 1.05, kSpread: 0.06, sq: 2.0 },
+    transitional: { name: "Transitional serif",        k: [0.42, 0.33, 0.26], round: [1.08, 1.12, 1.15], roundH: 1.05, kSpread: 0.05, sq: 2.05 },
+    didone:       { name: "Didone / high contrast",    k: [0.22, 0.14, 0.09], round: [1.10, 1.14, 1.18], roundH: 1.10, kSpread: 0.04, sq: 2.1 },
+  };
+  const LC      = [0.95, 0.93, 0.90];   // lowercase stem ÷ cap stem
+  const DIAG    = [0.97, 0.95, 0.93];   // thick diagonal ÷ cap stem
+  const CROWD   = [1.00, 0.98, 0.94];   // extra thinning for lowercase bars (e, t, f) as counters get tight
+  const OS_PCT  = [1.0, 1.5, 2.2];      // overshoot, % of cap/x height
+  const JOIN    = [0.95, 0.85, 0.75];   // arch join ÷ lowercase bar
+
+  const WEIGHTS = [
+    ["auto", "Auto (from stem ÷ cap height)", null],
+    ["thin", "Thin / Hairline", 0.04],
+    ["light", "Light", 0.08],
+    ["regular", "Regular", 0.12],
+    ["medium", "Medium", 0.15],
+    ["bold", "Bold", 0.19],
+    ["black", "Black / Heavy", 0.25],
+  ];
+  const weightName = r => {
+    let best = WEIGHTS[1]; let d = Infinity;
+    for (const w of WEIGHTS.slice(1)) { const dd = Math.abs(w[2] - r); if (dd < d) { d = dd; best = w; } }
+    return best[1].split(" /")[0];
+  };
+
+  // ---------- Helpers ----------
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  function interp3(arr, r) {
+    const [a, b, c] = R_ANCHORS;
+    if (r <= a) return arr[0];
+    if (r >= c) return arr[2];
+    if (r <= b) return arr[0] + (arr[1] - arr[0]) * (r - a) / (b - a);
+    return arr[1] + (arr[2] - arr[1]) * (r - b) / (c - b);
+  }
+  const num = (el, fallback) => { const v = parseFloat(el.value); return isFinite(v) && v > 0 ? v : fallback; };
+  const ov = el => { const v = parseFloat(el.value); return el.value.trim() !== "" && isFinite(v) && v > 0 ? v : null; };
+  const R = v => Math.round(v);
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1400); }
+  async function copy(text, msg) {
+    try { await navigator.clipboard.writeText(text); toast(msg || "Copied"); }
+    catch (e) {
+      const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast(msg || "Copied"); } catch (_) { toast("Copy failed"); }
+      ta.remove();
+    }
+  }
+
+  // ---------- Populate selects ----------
+  for (const [id, s] of Object.entries(STYLES)) $("style").add(new Option(s.name, id));
+  $("style").value = "grotesque";
+  for (const [id, name] of WEIGHTS) $("weight").add(new Option(name, id));
+
+  // ---------- State persistence ----------
+  const FIELDS = ["value", "style", "weight", "upm", "cap", "xh", "hcounter", "f-k", "f-r", "f-rh", "f-lc", "f-d", "f-os", "s-a", "s-b", "s-n", "s-m"];
+  const KEY = "strokecalc.v1";
+  function getState() {
+    const s = { anchor: document.querySelector('input[name=anchor]:checked').value };
+    for (const f of FIELDS) s[f] = $(f).value;
+    return s;
+  }
+  function setState(s) {
+    if (!s) return;
+    if (s.anchor) { const r = document.querySelector(`input[name=anchor][value=${s.anchor}]`); if (r) r.checked = true; }
+    for (const f of FIELDS) if (s[f] !== undefined && $(f)) $(f).value = s[f];
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(getState())); } catch (e) {} }
+  function load() {
+    if (location.hash.length > 1) {
+      try { setState(JSON.parse(decodeURIComponent(location.hash.slice(1)))); return; } catch (e) {}
+    }
+    try { setState(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
+  }
+
+  // ---------- Core calculation ----------
+  function factorsAt(r, style, o) {
+    const S = STYLES[style];
+    return {
+      k:  o.k  ?? interp3(S.k, r),
+      rf: o.rf ?? interp3(S.round, r),
+      rh: o.rh ?? S.roundH,
+      lc: o.lc ?? interp3(LC, r),
+      d:  o.d  ?? interp3(DIAG, r),
+      os: o.os ?? interp3(OS_PCT, r),
+      crowd: interp3(CROWD, r),
+      join: interp3(JOIN, r),
+    };
+  }
+
+  function compute() {
+    const style = $("style").value;
+    const C = num($("cap"), 700), X = num($("xh"), 520), U = num($("upm"), 1000);
+    const val = num($("value"), 88);
+    const anchor = document.querySelector('input[name=anchor]:checked').value;
+    const wsel = $("weight").value;
+    const fixedR = (WEIGHTS.find(w => w[0] === wsel) || [])[2];
+    const o = { k: ov($("f-k")), rf: ov($("f-r")), rh: ov($("f-rh")), lc: ov($("f-lc")), d: ov($("f-d")), os: ov($("f-os")) };
+
+    // Solve for the cap stem V. With "auto" weight the factors depend on V, so iterate.
+    let V = val, f;
+    for (let i = 0; i < 12; i++) {
+      const r = fixedR ?? V / C;
+      f = factorsAt(r, style, o);
+      const next = anchor === "ucV" ? val : anchor === "ucH" ? val / f.k : val / f.lc;
+      if (Math.abs(next - V) < 0.001) { V = next; break; }
+      V = next;
+    }
+    const r = fixedR ?? V / C;
+    f = factorsAt(r, style, o);
+    const S = STYLES[style];
+
+    const ucBar = V * f.k;
+    const ucRoundV = V * f.rf;
+    const ucRoundH = ucBar * f.rh;
+    const diagThick = V * f.d;
+    const diagThin = Math.min(diagThick * 0.96, ucBar * 1.08);
+    const n = V * f.lc;
+    const lcBar = n * f.k * f.crowd;
+    const lcRoundV = n * f.rf;
+    const lcRoundH = lcBar * f.rh;
+    const join = lcBar * f.join;
+    const osU = C * f.os / 100;
+    const osL = X * f.os / 100 * 1.1;
+    const hc = ov($("hcounter"));
+
+    return { style, S, C, X, U, V, r, f, anchor, fixedR, hc,
+      v: { ucV: V, ucH: ucBar, ucRoundV, ucRoundH, diagThick, diagThin, lcV: n, lcH: lcBar, lcRoundV, lcRoundH, join, osU, osL } };
+  }
+
+  // ---------- Render table ----------
+  function rowsFor(m) {
+    const { v, f, S, C, X } = m;
+    const ks = S.kSpread;
+    const rng = (val, lo, hi) => [val * lo, val * hi];
+    return [
+      ["Capitals"],
+      ["ucV", "Vertical stem", "H I E L", v.ucV, rng(v.ucV, 1, 1), "The reference value. Every other stroke is worked out from this one."],
+      ["ucH", "Horizontal bar / arm", "H E F T", v.ucH, [v.ucV * (f.k - ks), v.ucV * Math.min(1, f.k + ks)], `Bars are ${Math.round((1 - f.k) * 100)}% thinner than the stem, because horizontals look heavier than verticals.`],
+      ["ucRoundV", "Round, at its thickest", "O C G D", v.ucRoundV, rng(v.ucRoundV, 0.98, 1.03), "A curve is at full thickness for only a moment, so it’s drawn thicker than a straight stem."],
+      ["ucRoundH", "Round, top & bottom", "O C S", v.ucRoundH, rng(v.ucRoundH, 0.95, 1.04), "The thin part of O. Usually about the same as the bar, or a little less."],
+      ["diagThick", "Thick diagonal", "V A W", v.diagThick, rng(v.diagThick, 0.97, 1.02), "A little lighter than the stem. Thin it further where it meets another stroke."],
+      ["diagThin", "Thin diagonal", "V A M N", v.diagThin, rng(v.diagThin, 0.92, 1.06), "In a sans it’s close to the thick one. In contrast styles it gets close to the hairline."],
+      ["Lowercase"],
+      ["lcV", "Vertical stem", "n l h i", v.lcV, rng(v.lcV, 0.98, 1.02), `${Math.round((1 - f.lc) * 100)}% lighter than the cap stem, so lowercase text doesn’t look too&nbsp;dark.`],
+      ["lcH", "Horizontal bar", "e t f", v.lcH, rng(v.lcH, 0.95, 1.04), "Takes the same contrast as the caps, and gets thinner still in bold weights so the eye of e stays open."],
+      ["lcRoundV", "Round, at its thickest", "o c e", v.lcRoundV, rng(v.lcRoundV, 0.98, 1.03), "Same round boost as the caps, applied to the n stem."],
+      ["lcRoundH", "Round, top & bottom", "o c s", v.lcRoundH, rng(v.lcRoundH, 0.95, 1.04), "The thin part of o."],
+      ["join", "Arch join (thinnest point)", "n m h u", v.join, rng(v.join, 0.85, 1.12), "Where the arch meets the stem. Thinning it stops a dark spot forming. Rough value: judge it by eye."],
+      ["Vertical metrics"],
+      ["osU", "Overshoot, caps", "O C S", v.osU, [C * 0.01, C * 0.03], `${f.os.toFixed(1)}% of the cap height, above and below. Use more for bolder weights and rounder shapes.`],
+      ["osL", "Overshoot, lowercase", "o c e s", v.osL, [X * 0.01, X * 0.035], "Relative to the x-height, slightly more than the caps."],
+      ["osP", "Overshoot, pointed", "A V W v", v.osU * 1.5, [v.osU * 0.5, v.osU * 2.2], "Apex of A and vertex of V: often more than the rounds, or zero if the point is cut flat."],
+      ["bar", "H bar centre height", "H", C * 0.52, [C * 0.50, C * 0.54], "Put the bar slightly above the true middle, otherwise it looks low. E and B follow the same idea."],
+    ].concat(m.hc ? [
+      ["Spacing (start values)"],
+      ["sbH", "Sidebearing, H", "|H|", m.hc / 4, [m.hc / 5, m.hc / 3], "About ⅓–⅕ of the H counter. Set it in HHHOOO, then adjust by eye."],
+      ["sbO", "Sidebearing, O", "|O|", m.hc / 4 * 0.55, [m.hc / 5 * 0.45, m.hc / 3 * 0.7], "Smaller than the H's, because the round already leaves white space at the sides."],
+    ] : []);
+  }
+
+  let lastModel = null;
+  function render() {
+    const m = compute();
+    lastModel = m;
+    const { v, f, C, X, U } = m;
+
+    // auto placeholders in advanced fields
+    const ph = { "f-k": f.k, "f-r": f.rf, "f-rh": f.rh, "f-lc": f.lc, "f-d": f.d, "f-os": f.os };
+    for (const [id, val] of Object.entries(ph)) $(id).placeholder = "auto " + (id === "f-os" ? val.toFixed(1) : val.toFixed(2));
+
+    // weight hint
+    $("weighthint").textContent = m.fixedR
+      ? `Assumed stem ÷ cap height = ${m.fixedR.toFixed(2)}. Your stem gives ${(v.ucV / C).toFixed(3)}.`
+      : `Your stem ÷ cap height = ${(v.ucV / C).toFixed(3)}, which is about ${weightName(m.r)}.`;
+
+    // chips
+    const contrast = v.ucV / v.ucH;
+    $("chips").innerHTML = `
+      <span class="chip">Contrast <b>${contrast.toFixed(2)} : 1</b></span>
+      <span class="chip">Bar ÷ stem <b>${(f.k * 100).toFixed(0)}%</b></span>
+      <span class="chip">Weight ≈ <b>${weightName(m.r)}</b></span>
+      <span class="chip">Stem ÷ cap <b>${(v.ucV / C).toFixed(3)}</b></span>`;
+
+    // warnings
+    const w = [];
+    if (X >= C) w.push("x-height is equal to or taller than cap height.");
+    if (C > U) w.push("Cap height is taller than the UPM.");
+    if (v.ucV / C > 0.32) w.push("This stem is very heavy for the cap height. The results go past the Black anchor.");
+    if (v.ucV / C < 0.02) w.push("This stem is very light. The results go past the Hairline anchor.");
+    $("warn").hidden = !w.length; $("warn").textContent = w.join(" ");
+
+    // table
+    const anchorKey = m.anchor;
+    $("tbody").innerHTML = rowsFor(m).map(row => {
+      if (row.length === 1) return `<tr class="group"><td colspan="5">${row[0]}</td></tr>`;
+      const [key, name, glyphs, val, [lo, hi], why] = row;
+      const pct = ["osU", "osL", "osP", "bar", "sbH", "sbO"].includes(key) ? "" : `${Math.round(val / v.ucV * 100)}%`;
+      const range = Math.abs(hi - lo) < 0.5 ? "–" : `${R(lo)}–${R(hi)}`;
+      return `<tr class="${key === anchorKey ? "anchor" : ""}">
+        <td class="name">${name}<small>${why}</small></td>
+        <td class="glyphs">${glyphs}</td>
+        <td class="val"><button type="button" data-copy="${R(val)}" title="Copy ${R(val)}">${R(val)}</button></td>
+        <td class="range">${range}</td>
+        <td class="pct">${pct}</td></tr>`;
+    }).join("");
+
+    drawPreview(m);
+    renderSteps(m);
+    save();
+  }
+
+  // ---------- Preview ----------
+  const pv = { rotate: false, guides: true, equal: false, dims: true };
+
+  function superPts(cx, cy, rx, ry, n, a0, a1, steps) {
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = a0 + (a1 - a0) * i / steps;
+      const c = Math.cos(t), s = Math.sin(t);
+      pts.push([cx + rx * Math.sign(c) * Math.pow(Math.abs(c), 2 / n), cy + ry * Math.sign(s) * Math.pow(Math.abs(s), 2 / n)]);
+    }
+    return pts;
+  }
+  const poly = pts => "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+  function ring(cx, cy, rxo, ryo, rxi, ryi, n) {
+    rxi = Math.max(rxi, 2); ryi = Math.max(ryi, 2);
+    return poly(superPts(cx, cy, rxo, ryo, n, 0, Math.PI * 2, 96)) + poly(superPts(cx, cy, rxi, ryi, n, Math.PI * 2, 0, 96));
+  }
+  function halfRing(cx, cy, rxo, ryo, rxi, ryi, n) {
+    rxi = Math.max(rxi, 2); ryi = Math.max(ryi, 2);
+    const out = superPts(cx, cy, rxo, ryo, n, 0, Math.PI, 64);
+    const inn = superPts(cx, cy, rxi, ryi, n, Math.PI, 0, 64);
+    return poly(out.concat(inn));
+  }
+  const rect = (x, y, w, h) => `M${x.toFixed(1)} ${y.toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}h${(-w).toFixed(1)}Z`;
+
+  function drawPreview(m) {
+    const { C, X, S } = m;
+    let v = { ...m.v };
+    if (pv.equal) {
+      const s = v.ucV, l = v.lcV;
+      v = { ...v, ucH: s, ucRoundV: s, ucRoundH: s, diagThick: s, diagThin: s, lcH: l, lcRoundV: l, lcRoundH: l, osU: 0, osL: 0 };
+    }
+    const sq = S.sq;
+    const lcDiagThick = v.lcV * (v.diagThick / v.ucV), lcDiagThin = v.lcV * (v.diagThin / v.ucV);
+    const ann = [];   // dimension marks, in font units: {type:'h'|'v', x, y, len, label}
+
+    // each builder returns { w, h, d, dims }
+    function glyphH() {
+      const w = Math.max(C * 0.74, 2 * v.ucV + C * 0.14), mid = C * 0.52;
+      return { w, h: C, d: rect(0, 0, v.ucV, C) + rect(w - v.ucV, 0, v.ucV, C) + rect(v.ucV - 1, mid - v.ucH / 2, w - 2 * v.ucV + 2, v.ucH),
+        dims: [{ t: "h", x: 0, y: C * 0.22, len: v.ucV, label: R(v.ucV) }, { t: "v", x: w / 2, y: mid - v.ucH / 2, len: v.ucH, label: R(v.ucH) }],
+        cap: `stem <b>${R(v.ucV)}</b> · bar <b>${R(v.ucH)}</b>` };
+    }
+    function glyphO(H, sideV, topH, os, wf) {
+      const w = Math.max(H * wf, 2 * sideV + H * 0.2), ry = H / 2 + os;
+      return { w, h: H, d: ring(w / 2, H / 2, w / 2, ry, w / 2 - sideV, ry - topH, sq),
+        dims: [{ t: "h", x: 0, y: H / 2, len: sideV, label: R(sideV) }, { t: "v", x: w / 2, y: H / 2 + ry - topH, len: topH, label: R(topH) }],
+        cap: `stem <b>${R(sideV)}</b> · bar <b>${R(topH)}</b>` };
+    }
+    function glyphV(H, thick, thin, wf) {
+      const w = Math.max(H * wf, thick * 2.6), phi = Math.atan2(H, w / 2);
+      const hl = thick / Math.sin(phi), hr = thin / Math.sin(phi), mid = w / 2;
+      const L = [[0, H], [hl, H], [mid + hl / 2, 0], [mid - hl / 2, 0]];
+      const Rr = [[w - hr, H], [w, H], [mid + hr / 2, 0], [mid - hr / 2, 0]];
+      return { w, h: H, d: poly(L) + poly(Rr),
+        dims: [{ t: "h", x: hl * 0.0 + (mid - hl / 2) * 0.35, y: H * 0.65, len: hl, label: R(thick) }, { t: "h", x: w - hr - (w - hr - mid + hr / 2) * 0.35, y: H * 0.65, len: hr, label: R(thin) }],
+        cap: `thick <b>${R(thick)}</b> · thin <b>${R(thin)}</b>` };
+    }
+    function glyphN() {
+      const w = Math.max(X * 1.0, 2 * v.lcV + X * 0.32), archC = X * 0.5, ry = X - archC + v.osL;
+      return { w, h: X, d: rect(0, 0, v.lcV, X) + rect(w - v.lcV, 0, v.lcV, archC + 1) + halfRing(w / 2, archC, w / 2, ry, w / 2 - v.lcV, ry - v.lcRoundH, sq),
+        dims: [{ t: "h", x: 0, y: X * 0.25, len: v.lcV, label: R(v.lcV) }, { t: "v", x: w * 0.62, y: archC + ry - v.lcRoundH, len: v.lcRoundH, label: R(v.lcRoundH) }],
+        cap: `stem <b>${R(v.lcV)}</b> · arch <b>${R(v.lcRoundH)}</b>` };
+    }
+    function glyphT() {
+      const asc = X * 1.28, bw = Math.max(X * 0.62, v.lcV * 2.4), sx = bw * 0.3;
+      return { w: bw, h: asc, d: rect(sx, 0, v.lcV, asc) + rect(0, X - v.lcH, bw, v.lcH),
+        dims: [{ t: "h", x: sx, y: X * 0.3, len: v.lcV, label: R(v.lcV) }, { t: "v", x: bw * 0.82, y: X - v.lcH, len: v.lcH, label: R(v.lcH) }],
+        cap: `stem <b>${R(v.lcV)}</b> · bar <b>${R(v.lcH)}</b>` };
+    }
+
+    const rows = [
+      { label: "Capitals", items: [["H", glyphH()], ["O", glyphO(C, v.ucRoundV, v.ucRoundH, v.osU, 0.86)], ["V", glyphV(C, v.diagThick, v.diagThin, 0.8)]] },
+      { label: "Lowercase", items: [["n", glyphN()], ["o", glyphO(X, v.lcRoundV, v.lcRoundH, v.osL, 1.06)], ["v", glyphV(X, lcDiagThick, lcDiagThin, 0.98)], ["t", glyphT()]] },
+    ];
+
+    const pad = C * 0.07;
+    const top = C * 1.04 + pad, bottom = -C * 0.04 - pad;  // font-unit vertical window, same for every card
+    const vbH = top - bottom;
+    const box = $("glyphs");
+    const avail = Math.max(240, box.clientWidth || 600);
+    // one shared scale: fit the widest row
+    const gapPx = 14, cardPad = 14;
+    const rowUnits = rows.map(r => r.items.reduce((a, [, g]) => a + (pv.rotate ? Math.max(g.w, g.h) : g.w) + 2 * pad, 0));
+    let scale = Math.min(...rows.map((r, i) => (avail - (r.items.length - 1) * gapPx - r.items.length * cardPad) / rowUnits[i]), 0.42);
+    if (avail < 600) {   // narrow screens: two cards per row instead of shrinking everything
+      const widest = Math.max(...rows.flatMap(r => r.items.map(([, g]) => (pv.rotate ? Math.max(g.w, g.h) : g.w) + 2 * pad)));
+      scale = 0.92 * (avail - gapPx - 2 * cardPad - 4) / (2 * widest);
+    }
+
+    const fs = Math.max(C * 0.055, 10.5 / scale), sw = Math.max(C * 0.004, 0.8 / scale), tick = Math.max(C * 0.025, 4 / scale);
+    function tag(x, cy, label, anchor) {
+      // small filled label: accent pill, light text (no outline)
+      const tw = String(label).length * fs * 0.62 + fs * 0.7, th = fs * 1.35;
+      const rx = anchor === "middle" ? x - tw / 2 : x;
+      return `<rect x="${rx.toFixed(1)}" y="${(cy - th / 2).toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" rx="${(th / 2).toFixed(1)}" fill="var(--accent)"/>
+        <text x="${(rx + tw / 2).toFixed(1)}" y="${(cy + fs * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-weight="600" fill="#fff">${label}</text>`;
+    }
+    function dimSvg(d, H) {
+      // font coords → screen: y' = top - y
+      const Y = y => (top - y).toFixed(1);
+      const col = "var(--accent)";
+      if (d.t === "h") {
+        const y = Y(d.y), x1 = d.x, x2 = d.x + d.len;
+        return `<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="${sw * 1.6}"/>
+          <line x1="${x1}" x2="${x1}" y1="${+y - tick}" y2="${+y + tick}" stroke="${col}" stroke-width="${sw}"/>
+          <line x1="${x2}" x2="${x2}" y1="${+y - tick}" y2="${+y + tick}" stroke="${col}" stroke-width="${sw}"/>
+          ${tag((x1 + x2) / 2, +y - tick - fs * 0.85, d.label, "middle")}`;
+      }
+      const x = d.x, y1 = +Y(d.y), y2 = +Y(d.y + d.len);
+      return `<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="${col}" stroke-width="${sw * 1.6}"/>
+        <line x1="${x - tick}" x2="${x + tick}" y1="${y1}" y2="${y1}" stroke="${col}" stroke-width="${sw}"/>
+        <line x1="${x - tick}" x2="${x + tick}" y1="${y2}" y2="${y2}" stroke="${col}" stroke-width="${sw}"/>
+        ${tag(x + tick * 1.6, (y1 + y2) / 2, d.label, "start")}`;
+    }
+
+    let html = "";
+    rows.forEach(row => {
+      html += `<div class="rowlabel">${row.label}</div><div class="grow">`;
+      for (const [ch, g] of row.items) {
+        const slotW = pv.rotate ? Math.max(g.w, g.h) : g.w;
+        const off = (slotW - g.w) / 2;
+        const vbW = slotW + 2 * pad;
+        let guides = "";
+        if (pv.guides && !pv.rotate) {
+          const ln = (y, dash) => `<line x1="${-pad}" x2="${slotW + pad}" y1="${(top - y).toFixed(1)}" y2="${(top - y).toFixed(1)}" stroke="var(--guide)" stroke-width="${sw}" ${dash ? `stroke-dasharray="${C * 0.015} ${C * 0.015}"` : ""}/>`;
+          guides = ln(0) + ln(X) + ln(C);
+          const os = row.label === "Capitals" ? v.osU : v.osL, hh = row.label === "Capitals" ? C : X;
+          if (os > 0 && (ch === "O" || ch === "o" || ch === "n")) guides += ln(hh + os, true) + ln(-os, true);
+        }
+        const cx = off + g.w / 2, cy = top - g.h / 2;
+        const rot = pv.rotate ? `rotate(90 ${cx.toFixed(1)} ${cy.toFixed(1)})` : "";
+        const dims = pv.dims && !pv.rotate ? g.dims.map(d => dimSvg({ ...d, x: d.x + off }, g.h)).join("") : "";
+        html += `<figure class="gcard"><svg width="${(vbW * scale).toFixed(1)}" height="${(vbH * scale).toFixed(1)}" viewBox="${-pad} 0 ${vbW} ${vbH}">
+          ${guides}
+          <g transform="${rot}"><path transform="matrix(1 0 0 -1 ${off} ${top})" d="${g.d}" fill="currentColor"/></g>
+          ${dims}</svg><figcaption><span class="ch">${ch}</span> ${g.cap}</figcaption></figure>`;
+      }
+      html += `</div>`;
+    });
+    box.innerHTML = html;
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => lastModel && drawPreview(lastModel)).observe(document.getElementById("glyphs"));
+
+  // ---------- Weight steps ----------
+  const STEP_NAMES = ["Thin", "ExtraLight", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black"];
+  function namesFor(count) {
+    if (count === 9) return STEP_NAMES;
+    if (count > 9) return Array.from({ length: count }, (_, i) => `Step ${i + 1}`);
+    const out = [];
+    for (let i = 0; i < count; i++) out.push(STEP_NAMES[Math.round(i * 8 / (count - 1))]);
+    return out;
+  }
+  function renderSteps(m) {
+    const a = num($("s-a"), 30), b = num($("s-b"), 220);
+    const count = clamp(Math.round(num($("s-n"), 6)), 2, 12);
+    const method = $("s-m").value;
+    const names = namesFor(count);
+    const o = { k: ov($("f-k")) };
+    const rows = [];
+    const max = Math.max(a, b);
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      const lin = a + (b - a) * t;
+      const geo = a * Math.pow(b / a, t);
+      const stem = method === "lin" ? lin : method === "geo" ? geo : (lin + geo) / 2;
+      const k = o.k ?? interp3(STYLES[m.style].k, stem / m.C);
+      rows.push(`<tr><td>${names[i]}</td><td style="text-align:right">${R(stem)}</td><td style="text-align:right;color:var(--muted)">${R(stem * k)}</td><td style="width:40%"><div class="bar" style="width:${(stem / max * 100).toFixed(1)}%"></div></td></tr>`);
+    }
+    $("stepsbody").innerHTML = `<tr><td style="color:var(--muted);font-size:12px">Name</td><td style="color:var(--muted);font-size:12px;text-align:right">Stem</td><td style="color:var(--muted);font-size:12px;text-align:right">Bar</td><td></td></tr>` + rows.join("");
+  }
+
+  // ---------- Events ----------
+  document.addEventListener("input", e => { if (e.target.closest("main")) render(); });
+  document.addEventListener("change", e => { if (e.target.closest("main")) render(); });
+  $("tbody").addEventListener("click", e => { const b = e.target.closest("[data-copy]"); if (b) copy(b.dataset.copy, `Copied ${b.dataset.copy}`); });
+  $("resetf").addEventListener("click", () => { for (const id of ["f-k", "f-r", "f-rh", "f-lc", "f-d", "f-os"]) $(id).value = ""; render(); });
+  $("resetall").addEventListener("click", e => {
+    e.preventDefault();
+    try { localStorage.removeItem(KEY); } catch (_) {}
+    history.replaceState(null, "", location.pathname);
+    location.reload();
+  });
+  function toggle(id, key) {
+    $(id).addEventListener("click", () => {
+      pv[key] = !pv[key];
+      $(id).classList.toggle("on", pv[key]);
+      $(id).setAttribute("aria-pressed", pv[key]);
+      drawPreview(lastModel);
+    });
+  }
+  toggle("t-rotate", "rotate"); toggle("t-guides", "guides"); toggle("t-equal", "equal"); toggle("t-dims", "dims");
+
+  $("copy-glyphs").addEventListener("click", () => {
+    const v = lastModel.v;
+    const txt = [
+      "Vertical stems",
+      `  UC stem      ${R(v.ucV)}`,
+      `  UC round     ${R(v.ucRoundV)}`,
+      `  lc stem      ${R(v.lcV)}`,
+      `  lc round     ${R(v.lcRoundV)}`,
+      "Horizontal stems",
+      `  UC bar       ${R(v.ucH)}`,
+      `  UC round     ${R(v.ucRoundH)}`,
+      `  lc bar       ${R(v.lcH)}`,
+      `  lc round     ${R(v.lcRoundH)}`,
+      "Overshoot",
+      `  caps         ${R(v.osU)}`,
+      `  lowercase    ${R(v.osL)}`,
+    ].join("\n");
+    copy(txt, "Copied stem list");
+  });
+  $("copy-json").addEventListener("click", () => {
+    const out = { style: lastModel.style, cap: lastModel.C, xHeight: lastModel.X, upm: lastModel.U };
+    for (const [k, val] of Object.entries(lastModel.v)) out[k] = R(val);
+    copy(JSON.stringify(out, null, 2), "Copied JSON");
+  });
+  $("copy-link").addEventListener("click", () => {
+    const url = location.href.split("#")[0] + "#" + encodeURIComponent(JSON.stringify(getState()));
+    copy(url, "Copied link");
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
