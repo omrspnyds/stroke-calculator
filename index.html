@@ -59,21 +59,20 @@
     padding: 0 clamp(16px, 4vw, 48px) 48px;
     display: grid; gap: 16px;
     grid-template-columns: minmax(280px, 340px) 1fr;
-    grid-template-areas: "inputs preview" "inputs results" "steps results" "why why" "res res";
+    grid-template-areas: "side preview" "side results";
     align-items: start;
   }
   @media (max-width: 900px) {
-    main { grid-template-columns: 1fr; grid-template-areas: "inputs" "preview" "results" "steps" "why" "res"; }
+    main { grid-template-columns: 1fr; grid-template-areas: "side" "preview" "results"; }
   }
   .panel { background: var(--panel); border-radius: 14px; padding: 22px 24px; min-width: 0; }
   .panel h2 {
     font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .1em;
     color: var(--muted); margin: 0 0 18px;
   }
-  #inputs { grid-area: inputs; }
+  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   #preview { grid-area: preview; }
   #results { grid-area: results; }
-  #steps { grid-area: steps; }
   #why { grid-area: why; }
   #resources { grid-area: res; }
 
@@ -183,6 +182,7 @@
 
 <main>
   <!-- INPUTS -->
+  <aside class="side">
   <section class="panel" id="inputs" aria-labelledby="in-h">
     <h2 id="in-h">Input</h2>
 
@@ -212,6 +212,9 @@
       <div><label for="xh">x-height</label><input type="text" inputmode="decimal" autocomplete="off" id="xh" value="520" min="1" step="1"></div>
     </div>
 
+    <label for="angle">Diagonal angle <span style="opacity:.7">(V, A, W — degrees from horizontal)</span></label>
+    <input type="text" inputmode="decimal" autocomplete="off" id="angle" value="68">
+
     <label for="hcounter">H counter width <span style="opacity:.7">(optional, for sidebearings)</span></label>
     <input type="text" inputmode="decimal" autocomplete="off" id="hcounter" placeholder="e.g. 420" min="1" step="1">
 
@@ -223,12 +226,31 @@
         <div><label for="f-r">Round ÷ straight</label><input type="text" inputmode="decimal" autocomplete="off" id="f-r" step="0.01"></div>
         <div><label for="f-rh">Round top ÷ bar</label><input type="text" inputmode="decimal" autocomplete="off" id="f-rh" step="0.01"></div>
         <div><label for="f-lc">Lowercase ÷ caps</label><input type="text" inputmode="decimal" autocomplete="off" id="f-lc" step="0.01"></div>
-        <div><label for="f-d">Diagonal ÷ stem</label><input type="text" inputmode="decimal" autocomplete="off" id="f-d" step="0.01"></div>
+        <div><label for="f-d">Diagonal join correction</label><input type="text" inputmode="decimal" autocomplete="off" id="f-d" step="0.01"></div>
         <div><label for="f-os">Overshoot % of height</label><input type="text" inputmode="decimal" autocomplete="off" id="f-os" step="0.1"></div>
       </div>
       <div class="export"><button id="resetf" type="button">Reset to auto</button></div>
     </details>
   </section>
+
+  <!-- WEIGHT STEPS -->
+  <section class="panel" id="steps" aria-labelledby="st-h">
+    <h2 id="st-h">Weight steps</h2>
+    <p class="hint" style="margin-top:0">Stems for a family between your lightest and boldest master. Bars use the current style’s contrast at each weight.</p>
+    <div class="row3">
+      <div><label for="s-a">Lightest</label><input type="text" inputmode="decimal" autocomplete="off" id="s-a" value="30" min="1"></div>
+      <div><label for="s-b">Boldest</label><input type="text" inputmode="decimal" autocomplete="off" id="s-b" value="220" min="1"></div>
+      <div><label for="s-n">Steps</label><input type="text" inputmode="decimal" autocomplete="off" id="s-n" value="6" min="2" max="12"></div>
+    </div>
+    <label for="s-m">Progression</label>
+    <select id="s-m">
+      <option value="geo" selected>Geometric (Lucas de Groot style)</option>
+      <option value="blend">Blend (average of linear and geometric)</option>
+      <option value="lin">Linear</option>
+    </select>
+    <table class="stepsout"><tbody id="stepsbody"></tbody></table>
+  </section>
+  </aside>
 
   <!-- PREVIEW -->
   <section class="panel" id="preview" aria-labelledby="pv-h">
@@ -259,73 +281,12 @@
     </div>
   </section>
 
-  <!-- WEIGHT STEPS -->
-  <section class="panel" id="steps" aria-labelledby="st-h">
-    <h2 id="st-h">Weight steps</h2>
-    <p class="hint" style="margin-top:0">Stems for a family between your lightest and boldest master. Bars use the current style’s contrast at each weight.</p>
-    <div class="row3">
-      <div><label for="s-a">Lightest</label><input type="text" inputmode="decimal" autocomplete="off" id="s-a" value="30" min="1"></div>
-      <div><label for="s-b">Boldest</label><input type="text" inputmode="decimal" autocomplete="off" id="s-b" value="220" min="1"></div>
-      <div><label for="s-n">Steps</label><input type="text" inputmode="decimal" autocomplete="off" id="s-n" value="6" min="2" max="12"></div>
-    </div>
-    <label for="s-m">Progression</label>
-    <select id="s-m">
-      <option value="geo" selected>Geometric (Lucas de Groot style)</option>
-      <option value="blend">Blend (average of linear and geometric)</option>
-      <option value="lin">Linear</option>
-    </select>
-    <table class="stepsout"><tbody id="stepsbody"></tbody></table>
-  </section>
 
-  <!-- WHY -->
-  <section class="panel" id="why" aria-labelledby="why-h">
-    <h2 id="why-h">The rules, and why</h2>
-    <ol>
-      <li><b>Horizontals look heavier than verticals.</b><span>Draw a bar and a stem at the same width and the bar looks thicker. So horizontals are drawn thinner, even in a “no-contrast” sans. A 2019 perception study found a square looks evenly weighted when its verticals are about 7% thicker than its horizontals.</span></li>
-      <li><b>Contrast grows with weight.</b><span>In hairline weights, horizontals and verticals can be almost equal. Going bolder, the stems can keep widening but the bars can’t, or E,&nbsp;e and&nbsp;s fill&nbsp;in. So the horizontal ÷ vertical ratio drops in bold weights.</span></li>
-      <li><b>Curves look thinner than straight stems.</b><span>A curve is at full thickness for only an instant at its widest point. A straight stem is full thickness all the way up. So the sides of O are drawn a little thicker than the H stem, and the top and bottom of O a little thinner than the H bar.</span></li>
-      <li><b>Lowercase is lighter than caps.</b><span>The n stem is a few percent thinner than the H stem. Smaller shapes with tighter counters look darker, and text set mostly in lowercase looks smoother this way.</span></li>
-      <li><b>Diagonals are a bit thinner than the stem.</b><span>Make the thick strokes of V, A, W a little lighter than the H stem. Where strokes meet (the vertex of V and M, the arch of n, the bowls of B and R), dark spots form, so thin the strokes at those joins.</span></li>
-      <li><b>Overshoot.</b><span>Round and pointed letters look shorter than flat ones, so they go past the baseline and the cap height or x-height. Typical is 1–3% of the height (often 10–15 units at 1000 UPM), more for bolder weights and for rounder shapes.</span></li>
-      <li><b>Equal on screen ≠ equal to the eye.</b><span>Every number here is a starting point. Print it, look at it small and large, flip it, rotate it, and trust what you see over the&nbsp;measurement.</span></li>
-      <li><b>Middle weights sit below the straight line.</b><span>For a family, the stems should grow geometrically, not linearly. Otherwise the jumps between the light weights look too big and the jumps between the bold weights too small.</span></li>
-      <li><b>Write your stems down.</b><span>In Glyphs, enter one typical vertical and one typical horizontal stem per master (Font Info → Masters → Stems). Hinting uses them, and with named stems interpolation does too. Pick a median value, not the smallest or largest.</span></li>
-      <li><b>Spacing starts from H and O.</b><span>Space the H first. A starting sidebearing is about ⅓–⅕ of the H counter. Give the O less space, because its rounds leave more white beside them. Then space the other letters against HH?HH and OO?OO, and only kern once the spacing&nbsp;works.</span></li>
-    </ol>
-  </section>
 
-  <!-- RESOURCES -->
-  <section class="panel" id="resources" aria-labelledby="res-h">
-    <h2 id="res-h">Resources</h2>
-    <h3>Stroke weight &amp; optical compensation</h3>
-    <ul>
-      <li><a href="https://emails.typography.com/2019_01/index.html">Horizontal lines appear thicker</a><small>Jonathan Hoefler on the 2019 Vision study (the ~7% square)</small></li>
-      <li><a href="https://stockholmstypografiskagille.se/typonyheter/typeface-mechanics-002/">Typeface Mechanics: 002</a><small>Tobias Frere-Jones: contrast never goes away</small></li>
-      <li><a href="https://typetype.org/blog/universitty-lesson-6-designing-basic-latin-characters-introduction/">UniversiTTy Lesson 6: Basic Latin, intro</a><small>TypeType: stems, rounds, diagonals, overshoot</small></li>
-      <li><a href="https://typetype.org/blog/universitty-lesson-7-designing-basic-latin-characters-glyph-height-contrast-optical-sizes/">UniversiTTy Lesson 7: height, contrast, optical sizes</a><small>TypeType: lowercase lighter than caps, contrast&nbsp;types</small></li>
-      <li><a href="https://learn.microsoft.com/en-us/typography/develop/character-design-standards/lowercase">Character Design Standards</a><small>Microsoft: alignment and overshoot rules per glyph</small></li>
-      <li><a href="https://en.wikipedia.org/wiki/Overshoot_(typography)">Overshoot (typography)</a><small>Wikipedia</small></li>
-    </ul>
-    <h3>Weights &amp; interpolation</h3>
-    <ul>
-      <li><a href="https://lucasfonts.com/learn/interpolation-theory">Interpolation Theory</a><small>Lucas de Groot, including the anisotropic (x&nbsp;≠&nbsp;y) version</small></li>
-      <li><a href="https://typedrawers.com/discussion/comment/34844">A generalization of de Groot’s theory</a><small>TypeDrawers discussion</small></li>
-      <li><a href="https://handbook.glyphsapp.com/interpolation/masters/">Setting up masters</a><small>Glyphs Handbook: using stem width as the weight axis value</small></li>
-      <li><a href="https://handbook.glyphsapp.com/postscript-hinting/font-wide-hints/">Font-wide hints (stems)</a><small>Glyphs Handbook: picking median stem values</small></li>
-    </ul>
-    <h3>Spacing, letters, scripts</h3>
-    <ul>
-      <li><a href="https://typedesignclass.com">Type Design Class</a><small>Type Design Tips A–Z; Spacing &amp; Kerning guide</small></li>
-      <li><a href="https://www.type-together.com/greek-type-anatomy">Greek type anatomy</a><small>TypeTogether</small></li>
-      <li><a href="https://leonidas.net/greek-type-design/case-conversion-for-monotonic-greek/">Case conversion for monotonic Greek</a><small>Leonidas</small></li>
-      <li><a href="http://www.urtd.net/x/cod/">Context of Diacritics</a><small>Which accented pairs actually occur</small></li>
-      <li><a href="https://github.com/googlefonts/glyphsets/tree/main/GF_glyphsets/Greek">Google Fonts glyph sets: Greek</a></li>
-    </ul>
-  </section>
 </main>
 
 <footer>
-  Rules of thumb gathered from the sources above. No guarantees: if it looks wrong, it is&nbsp;wrong. · <a href="#" id="resetall">Reset everything</a>
+  Rules of thumb, not laws. If it looks wrong, it is&nbsp;wrong. · <a href="#" id="resetall">Reset everything</a>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -338,7 +299,7 @@
 
   const STYLES = {
     geometric:    { name: "Geometric / monoline sans", k: [0.97, 0.92, 0.80], round: [1.03, 1.05, 1.08], roundH: 0.98, kSpread: 0.03, sq: 2.0 },
-    grotesque:    { name: "Grotesque / neo-grotesque", k: [0.95, 0.88, 0.74], round: [1.04, 1.07, 1.10], roundH: 0.97, kSpread: 0.03, sq: 2.35 },
+    grotesque:    { name: "Grotesque / neo-grotesque", k: [0.96, 0.90, 0.78], round: [1.04, 1.07, 1.10], roundH: 0.97, kSpread: 0.03, sq: 2.35 },
     humanist:     { name: "Humanist sans",             k: [0.93, 0.85, 0.70], round: [1.04, 1.08, 1.11], roundH: 0.96, kSpread: 0.04, sq: 2.2 },
     slab:         { name: "Slab serif (low contrast)", k: [0.95, 0.87, 0.75], round: [1.04, 1.07, 1.10], roundH: 0.97, kSpread: 0.04, sq: 2.3 },
     oldstyle:     { name: "Old-style serif",           k: [0.50, 0.42, 0.33], round: [1.08, 1.12, 1.15], roundH: 1.05, kSpread: 0.06, sq: 2.0 },
@@ -346,7 +307,7 @@
     didone:       { name: "Didone / high contrast",    k: [0.22, 0.14, 0.09], round: [1.10, 1.14, 1.18], roundH: 1.10, kSpread: 0.04, sq: 2.1 },
   };
   const LC      = [0.95, 0.93, 0.90];   // lowercase stem ÷ cap stem
-  const DIAG    = [0.97, 0.95, 0.93];   // thick diagonal ÷ cap stem
+  const DIAG    = [0.99, 0.97, 0.95];   // extra lightening of diagonals (crowded joins), applied after the angle formula
   const CROWD   = [1.00, 0.98, 0.94];   // extra thinning for lowercase bars (e, t, f) as counters get tight
   const OS_PCT  = [1.0, 1.5, 2.2];      // overshoot, % of cap/x height
   const JOIN    = [0.95, 0.85, 0.75];   // arch join ÷ lowercase bar
@@ -394,9 +355,10 @@
   for (const [id, s] of Object.entries(STYLES)) $("style").add(new Option(s.name, id));
   $("style").value = "grotesque";
   for (const [id, name] of WEIGHTS) $("weight").add(new Option(name, id));
+  $("weight").value = "regular";
 
   // ---------- State persistence ----------
-  const FIELDS = ["value", "style", "weight", "upm", "cap", "xh", "hcounter", "f-k", "f-r", "f-rh", "f-lc", "f-d", "f-os", "s-a", "s-b", "s-n", "s-m"];
+  const FIELDS = ["value", "style", "weight", "upm", "cap", "xh", "angle", "hcounter", "f-k", "f-r", "f-rh", "f-lc", "f-d", "f-os", "s-a", "s-b", "s-n", "s-m"];
   const KEY = "strokecalc.v1";
   function getState() {
     const s = { anchor: document.querySelector('input[name=anchor]:checked').value };
@@ -456,19 +418,28 @@
     const ucBar = V * f.k;
     const ucRoundV = V * f.rf;
     const ucRoundH = ucBar * f.rh;
-    const diagThick = V * f.d;
-    const diagThin = Math.min(diagThick * 0.96, ucBar * 1.08);
+    // Diagonals: ellipse method. An ellipse as wide as the vertical stroke and as tall as the
+    // horizontal one; a stroke at angle θ is as thick as the ellipse measured across it.
+    const theta = clamp(num($("angle"), 68), 20, 89) * Math.PI / 180;
+    const ell = (vert, horiz) => Math.sqrt((vert * Math.sin(theta)) ** 2 + (horiz * Math.cos(theta)) ** 2);
+    // thin (ascending) diagonal moves toward the bar as contrast rises: k² ≈ 0.8 in a sans, ≈ 0 in a Didone
+    const thinOf = (thick, bar) => Math.min(thick, bar + (thick * 0.95 - bar) * f.k * f.k);  // ascending ≈5% lighter than descending (TypeType)
+    const diagThick = ell(V, ucBar) * f.d;
+    const diagThin = thinOf(diagThick, ucBar);
     const n = V * f.lc;
     const lcBar = n * f.k * f.crowd;
     const lcRoundV = n * f.rf;
     const lcRoundH = lcBar * f.rh;
     const join = lcBar * f.join;
+    const lcDiagThick = ell(n, lcBar) * f.d;
+    const lcDiagThin = thinOf(lcDiagThick, lcBar);
     const osU = C * f.os / 100;
     const osL = X * f.os / 100 * 1.1;
     const hc = ov($("hcounter"));
 
     return { style, S, C, X, U, V, r, f, anchor, fixedR, hc,
-      v: { ucV: V, ucH: ucBar, ucRoundV, ucRoundH, diagThick, diagThin, lcV: n, lcH: lcBar, lcRoundV, lcRoundH, join, osU, osL } };
+      theta,
+      v: { ucV: V, ucH: ucBar, ucRoundV, ucRoundH, diagThick, diagThin, lcV: n, lcH: lcBar, lcRoundV, lcRoundH, join, lcDiagThick, lcDiagThin, osU, osL } };
   }
 
   // ---------- Render table ----------
@@ -482,11 +453,13 @@
       ["ucH", "Horizontal bar / arm", "H E F T", v.ucH, [v.ucV * (f.k - ks), v.ucV * Math.min(1, f.k + ks)], `Bars are ${Math.round((1 - f.k) * 100)}% thinner than the stem, because horizontals look heavier than verticals.`],
       ["ucRoundV", "Round, at its thickest", "O C G D", v.ucRoundV, rng(v.ucRoundV, 0.98, 1.03), "A curve is at full thickness for only a moment, so it’s drawn thicker than a straight stem."],
       ["ucRoundH", "Round, top & bottom", "O C S", v.ucRoundH, rng(v.ucRoundH, 0.95, 1.04), "The thin part of O. Usually about the same as the bar, or a little less."],
-      ["diagThick", "Thick diagonal", "V A W", v.diagThick, rng(v.diagThick, 0.97, 1.02), "A little lighter than the stem. Thin it further where it meets another stroke."],
-      ["diagThin", "Thin diagonal", "V A M N", v.diagThin, rng(v.diagThin, 0.92, 1.06), "In a sans it’s close to the thick one. In contrast styles it gets close to the hairline."],
+      ["diagThick", "Thick diagonal", "V A W", v.diagThick, rng(v.diagThick, 0.97, 1.02), `At ${Math.round(m.theta * 180 / Math.PI)}°, between the stem and the bar (ellipse method), then lightened a little for the crowded join. The descending stroke is the heavy one.`],
+      ["diagThin", "Thin diagonal", "V A M N", v.diagThin, rng(v.diagThin, 0.92, 1.06), "The ascending stroke. In a sans it’s a little lighter than the thick one; as contrast rises it moves toward the bar."],
       ["Lowercase"],
       ["lcV", "Vertical stem", "n l h i", v.lcV, rng(v.lcV, 0.98, 1.02), `${Math.round((1 - f.lc) * 100)}% lighter than the cap stem, so lowercase text doesn’t look too&nbsp;dark.`],
       ["lcH", "Horizontal bar", "e t f", v.lcH, rng(v.lcH, 0.95, 1.04), "Takes the same contrast as the caps, and gets thinner still in bold weights so the eye of e stays open."],
+      ["lcDiagThick", "Thick diagonal", "v w y", v.lcDiagThick, rng(v.lcDiagThick, 0.97, 1.02), "Same angle method, using the n stem and the e bar."],
+      ["lcDiagThin", "Thin diagonal", "v w y", v.lcDiagThin, rng(v.lcDiagThin, 0.92, 1.06), "The ascending stroke of v."],
       ["lcRoundV", "Round, at its thickest", "o c e", v.lcRoundV, rng(v.lcRoundV, 0.98, 1.03), "Same round boost as the caps, applied to the n stem."],
       ["lcRoundH", "Round, top & bottom", "o c s n", v.lcRoundH, rng(v.lcRoundH, 0.95, 1.04), "The thin part of o, and the top of the n arch."],
       ["join", "Arch join (thinnest point)", "n m h u", v.join, rng(v.join, 0.85, 1.12), "Where the arch meets the stem. Thinning it stops a dark spot forming. Rough value: judge it by eye."],
@@ -521,7 +494,7 @@
     const contrast = v.ucV / v.ucH;
     $("chips").innerHTML = `
       <span class="chip">Contrast <b>${contrast.toFixed(2)} : 1</b></span>
-      <span class="chip">Bar ÷ stem <b>${(f.k * 100).toFixed(0)}%</b></span>
+      <span class="chip">Bar ÷ stem <b>${f.k.toFixed(2)}</b></span>
       <span class="chip">Weight ≈ <b>${weightName(m.r)}</b></span>
       <span class="chip">Stem ÷ cap <b>${(v.ucV / C).toFixed(3)}</b></span>`;
 
@@ -592,10 +565,10 @@
     let v = { ...m.v };
     if (pv.equal) {
       const s = v.ucV, l = v.lcV;
-      v = { ...v, ucH: s, ucRoundV: s, ucRoundH: s, diagThick: s, diagThin: s, lcH: l, lcRoundV: l, lcRoundH: l, osU: 0, osL: 0 };
+      v = { ...v, ucH: s, ucRoundV: s, ucRoundH: s, diagThick: s, diagThin: s, lcH: l, lcRoundV: l, lcRoundH: l, lcDiagThick: l, lcDiagThin: l, osU: 0, osL: 0 };
     }
     const sq = S.sq;
-    const lcDiagThick = v.lcV * (v.diagThick / v.ucV), lcDiagThin = v.lcV * (v.diagThin / v.ucV);
+    const lcDiagThick = v.lcDiagThick, lcDiagThin = v.lcDiagThin, th = m.theta;
     const ann = [];   // dimension marks, in font units: {type:'h'|'v', x, y, len, label}
 
     // each builder returns { w, h, d, dims }
@@ -612,8 +585,10 @@
         cap: `stem <b>${R(sideV)}</b> · bar <b>${R(topH)}</b>` };
     }
     function glyphV(H, thick, thin, wf) {
-      const w = Math.max(H * wf, thick * 2.6), phi = Math.atan2(H, w / 2);
-      const hl = thick / Math.sin(phi), hr = thin / Math.sin(phi), mid = w / 2;
+      // geometry follows the diagonal angle
+      const run = H / Math.tan(th);
+      const hl = thick / Math.sin(th), hr = thin / Math.sin(th);
+      const mid = hl / 2 + run, w = mid + run + hr / 2;
       const L = [[0, H], [hl, H], [mid + hl / 2, 0], [mid - hl / 2, 0]];
       const Rr = [[w - hr, H], [w, H], [mid + hr / 2, 0], [mid - hr / 2, 0]];
       return { w, h: H, d: poly(L) + poly(Rr),
@@ -768,6 +743,11 @@
       `  UC round     ${R(v.ucRoundH)}`,
       `  lc bar       ${R(v.lcH)}`,
       `  lc round     ${R(v.lcRoundH)}`,
+      "Diagonals",
+      `  UC thick     ${R(v.diagThick)}`,
+      `  UC thin      ${R(v.diagThin)}`,
+      `  lc thick     ${R(v.lcDiagThick)}`,
+      `  lc thin      ${R(v.lcDiagThin)}`,
       "Overshoot",
       `  caps         ${R(v.osU)}`,
       `  lowercase    ${R(v.osL)}`,
