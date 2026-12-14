@@ -78,7 +78,7 @@
   #resources { grid-area: res; }
 
   label { display: block; font-size: var(--fs-s); font-weight: 500; color: var(--muted); margin: 16px 0 6px; }
-  input[type=number], select {
+  input[type=text], select {
     width: 100%; font: 500 var(--fs-m) var(--sans); color: var(--ink); background: var(--field);
     border: 0; border-radius: 8px; padding: 9px 11px; appearance: none; -webkit-appearance: none;
   }
@@ -86,7 +86,7 @@
     background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
     background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 30px;
   }
-  input[type=number] { font-family: var(--mono); font-weight: 400; font-size: var(--fs-s); -moz-appearance: textfield; }
+  input[type=text] { font-family: var(--mono); font-weight: 400; font-size: var(--fs-s); -moz-appearance: textfield; }
   input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   input::placeholder { color: var(--muted); opacity: .7; }
   input:focus, select:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
@@ -195,8 +195,9 @@
 
     <div class="big">
       <label for="value">Value (units)</label>
-      <input type="number" id="value" value="88" min="1" step="1">
+      <input type="text" inputmode="decimal" autocomplete="off" id="value" value="88" min="1" step="1">
     </div>
+    <p class="hint" id="valuenote"></p>
 
     <label for="style">Style</label>
     <select id="style"></select>
@@ -206,24 +207,24 @@
     <p class="hint" id="weighthint"></p>
 
     <div class="row3">
-      <div><label for="upm">UPM</label><input type="number" id="upm" value="1000" min="16" step="1"></div>
-      <div><label for="cap">Cap height</label><input type="number" id="cap" value="700" min="1" step="1"></div>
-      <div><label for="xh">x-height</label><input type="number" id="xh" value="520" min="1" step="1"></div>
+      <div><label for="upm">UPM</label><input type="text" inputmode="decimal" autocomplete="off" id="upm" value="1000" min="16" step="1"></div>
+      <div><label for="cap">Cap height</label><input type="text" inputmode="decimal" autocomplete="off" id="cap" value="700" min="1" step="1"></div>
+      <div><label for="xh">x-height</label><input type="text" inputmode="decimal" autocomplete="off" id="xh" value="520" min="1" step="1"></div>
     </div>
 
     <label for="hcounter">H counter width <span style="opacity:.7">(optional, for sidebearings)</span></label>
-    <input type="number" id="hcounter" placeholder="e.g. 420" min="1" step="1">
+    <input type="text" inputmode="decimal" autocomplete="off" id="hcounter" placeholder="e.g. 420" min="1" step="1">
 
     <details id="adv">
       <summary>Advanced factors</summary>
       <p class="hint">These come from the style and weight. Type a number to override one, or clear it to go back to auto.</p>
       <div class="row2">
-        <div><label for="f-k">Horizontal ÷ vertical</label><input type="number" id="f-k" step="0.01"></div>
-        <div><label for="f-r">Round ÷ straight</label><input type="number" id="f-r" step="0.01"></div>
-        <div><label for="f-rh">Round top ÷ bar</label><input type="number" id="f-rh" step="0.01"></div>
-        <div><label for="f-lc">Lowercase ÷ caps</label><input type="number" id="f-lc" step="0.01"></div>
-        <div><label for="f-d">Diagonal ÷ stem</label><input type="number" id="f-d" step="0.01"></div>
-        <div><label for="f-os">Overshoot % of height</label><input type="number" id="f-os" step="0.1"></div>
+        <div><label for="f-k">Horizontal ÷ vertical</label><input type="text" inputmode="decimal" autocomplete="off" id="f-k" step="0.01"></div>
+        <div><label for="f-r">Round ÷ straight</label><input type="text" inputmode="decimal" autocomplete="off" id="f-r" step="0.01"></div>
+        <div><label for="f-rh">Round top ÷ bar</label><input type="text" inputmode="decimal" autocomplete="off" id="f-rh" step="0.01"></div>
+        <div><label for="f-lc">Lowercase ÷ caps</label><input type="text" inputmode="decimal" autocomplete="off" id="f-lc" step="0.01"></div>
+        <div><label for="f-d">Diagonal ÷ stem</label><input type="text" inputmode="decimal" autocomplete="off" id="f-d" step="0.01"></div>
+        <div><label for="f-os">Overshoot % of height</label><input type="text" inputmode="decimal" autocomplete="off" id="f-os" step="0.1"></div>
       </div>
       <div class="export"><button id="resetf" type="button">Reset to auto</button></div>
     </details>
@@ -263,9 +264,9 @@
     <h2 id="st-h">Weight steps</h2>
     <p class="hint" style="margin-top:0">Stems for a family between your lightest and boldest master. Bars use the current style’s contrast at each weight.</p>
     <div class="row3">
-      <div><label for="s-a">Lightest</label><input type="number" id="s-a" value="30" min="1"></div>
-      <div><label for="s-b">Boldest</label><input type="number" id="s-b" value="220" min="1"></div>
-      <div><label for="s-n">Steps</label><input type="number" id="s-n" value="6" min="2" max="12"></div>
+      <div><label for="s-a">Lightest</label><input type="text" inputmode="decimal" autocomplete="off" id="s-a" value="30" min="1"></div>
+      <div><label for="s-b">Boldest</label><input type="text" inputmode="decimal" autocomplete="off" id="s-b" value="220" min="1"></div>
+      <div><label for="s-n">Steps</label><input type="text" inputmode="decimal" autocomplete="off" id="s-n" value="6" min="2" max="12"></div>
     </div>
     <label for="s-m">Progression</label>
     <select id="s-m">
@@ -375,8 +376,9 @@
     if (r <= b) return arr[0] + (arr[1] - arr[0]) * (r - a) / (b - a);
     return arr[1] + (arr[2] - arr[1]) * (r - b) / (c - b);
   }
-  const num = (el, fallback) => { const v = parseFloat(el.value); return isFinite(v) && v > 0 ? v : fallback; };
-  const ov = el => { const v = parseFloat(el.value); return el.value.trim() !== "" && isFinite(v) && v > 0 ? v : null; };
+  const parse = el => { const t = String(el.value).trim().replace(",", "."); if (!/^\d*\.?\d+$|^\d+\.$/.test(t)) return NaN; return parseFloat(t); };
+  const num = (el, fallback) => { const v = parse(el); return isFinite(v) && v > 0 ? v : fallback; };
+  const ov = el => { const v = parse(el); return isFinite(v) && v > 0 ? v : null; };
   const R = v => Math.round(v);
   function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1400); }
   async function copy(text, msg) {
@@ -486,7 +488,7 @@
       ["lcV", "Vertical stem", "n l h i", v.lcV, rng(v.lcV, 0.98, 1.02), `${Math.round((1 - f.lc) * 100)}% lighter than the cap stem, so lowercase text doesn’t look too&nbsp;dark.`],
       ["lcH", "Horizontal bar", "e t f", v.lcH, rng(v.lcH, 0.95, 1.04), "Takes the same contrast as the caps, and gets thinner still in bold weights so the eye of e stays open."],
       ["lcRoundV", "Round, at its thickest", "o c e", v.lcRoundV, rng(v.lcRoundV, 0.98, 1.03), "Same round boost as the caps, applied to the n stem."],
-      ["lcRoundH", "Round, top & bottom", "o c s", v.lcRoundH, rng(v.lcRoundH, 0.95, 1.04), "The thin part of o."],
+      ["lcRoundH", "Round, top & bottom", "o c s n", v.lcRoundH, rng(v.lcRoundH, 0.95, 1.04), "The thin part of o, and the top of the n arch."],
       ["join", "Arch join (thinnest point)", "n m h u", v.join, rng(v.join, 0.85, 1.12), "Where the arch meets the stem. Thinning it stops a dark spot forming. Rough value: judge it by eye."],
       ["Vertical metrics"],
       ["osU", "Overshoot, caps", "O C S", v.osU, [C * 0.01, C * 0.03], `${f.os.toFixed(1)}% of the cap height, above and below. Use more for bolder weights and rounder shapes.`],
@@ -522,6 +524,15 @@
       <span class="chip">Bar ÷ stem <b>${(f.k * 100).toFixed(0)}%</b></span>
       <span class="chip">Weight ≈ <b>${weightName(m.r)}</b></span>
       <span class="chip">Stem ÷ cap <b>${(v.ucV / C).toFixed(3)}</b></span>`;
+
+    // what the typed value means
+    const rawOk = isFinite(parse($("value"))) && parse($("value")) > 0;
+    const typed = rawOk ? parse($("value")) : null;
+    const names = { ucV: "H stem", ucH: "H bar", lcV: "n stem" };
+    $("valuenote").innerHTML = !rawOk
+      ? `<span style="color:var(--accent)">Type a number (e.g. 88 or 88,5). Showing ${R(v.ucV)} until then.</span>`
+      : m.anchor === "ucV" ? `You set the H stem to <b>${typed}</b>.`
+      : `You set the ${names[m.anchor]} to <b>${typed}</b>, which makes the H stem <b>${R(v.ucV)}</b>.`;
 
     // warnings
     const w = [];
@@ -613,7 +624,7 @@
       const w = Math.max(X * 1.0, 2 * v.lcV + X * 0.32), archC = X * 0.5, ry = X - archC + v.osL;
       return { w, h: X, d: rect(0, 0, v.lcV, X) + rect(w - v.lcV, 0, v.lcV, archC + 1) + halfRing(w / 2, archC, w / 2, ry, w / 2 - v.lcV, ry - v.lcRoundH, sq),
         dims: [{ t: "h", x: 0, y: X * 0.25, len: v.lcV, label: R(v.lcV) }, { t: "v", x: w * 0.62, y: archC + ry - v.lcRoundH, len: v.lcRoundH, label: R(v.lcRoundH) }],
-        cap: `stem <b>${R(v.lcV)}</b> · arch <b>${R(v.lcRoundH)}</b>` };
+        cap: `stem <b>${R(v.lcV)}</b> · top <b>${R(v.lcRoundH)}</b>` };
     }
     function glyphT() {
       const asc = X * 1.28, bw = Math.max(X * 0.62, v.lcV * 2.4), sx = bw * 0.3;
